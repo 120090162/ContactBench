@@ -167,7 +167,14 @@ class PyCCPCVXSolver(PyDualContactSolver):
                         soc_constraints)
         t = np.linalg.norm(G_sqrt.T @ lam0 + G_sqrtinv_g)
         x.value = np.concatenate([lam0[:,0],np.array([t])])
-        opt_prob.solve(solver = SCS, max_iters =settings.max_iter_, th_stop= settings.th_stop_, warm_start = True)
+        # opt_prob.solve(solver = SCS, max_iters =settings.max_iter_, th_stop= settings.th_stop_, warm_start = True)
+        opt_prob.solve(
+            solver=SCS,
+            max_iters=settings.max_iter_,
+            eps_abs=settings.th_stop_,
+            eps_rel=settings.rel_th_stop_,
+            warm_start=True
+        )
         self.lam_ = x.value[:-1]
         self.prim_feas = opt_prob.solver_stats.extra_stats['info']['res_pri']
         self.dual_feas = opt_prob.solver_stats.extra_stats['info']['res_dual']
